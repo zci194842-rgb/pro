@@ -1,0 +1,6 @@
+{
+  "name": "Personal Portfolio & File Cabinet",
+  "description": "An elegant personal portfolio showcase system with a beautiful, fully functional virtual file vault, a scrapbook board, and a vintage QQ Space-style webpage sticker decoration system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
