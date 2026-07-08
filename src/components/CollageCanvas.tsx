@@ -410,8 +410,10 @@ export default function CollageCanvas({ files, projects }: CollageCanvasProps) {
                   handleBringToFront(item.id);
                 }}
                 style={{
-                  x: item.x,
-                  y: item.y,
+                  left: item.x,
+                  top: item.y,
+                  x: 0,
+                  y: 0,
                   rotate: item.rotation,
                   scale: item.scale,
                   zIndex: item.zIndex,

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import Header from './components/Header';
 import ProfileEdit from './components/ProfileEdit';
 import ProjectShowcase from './components/ProjectShowcase';
@@ -6,22 +7,32 @@ import FileCabinet from './components/FileCabinet';
 import FilePreviewer from './components/FilePreviewer';
 import CollageCanvas from './components/CollageCanvas';
 import QQDecoManager from './components/QQDecoManager';
+import MusicPlayer from './components/MusicPlayer';
 import { Project, Folder, FileItem } from './types';
 import { dbService, seedInitialData } from './lib/db';
 import { Sparkles, Loader2, Award, Heart } from 'lucide-react';
 
 export default function App() {
   const [dbReady, setDbReady] = useState(false);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [loadingStep, setLoadingStep] = useState('初始化 Aura 本地沙箱环境...');
   const [currentTab, setCurrentTab] = useState<'projects' | 'cabinet' | 'collage'>('projects');
   const [searchQuery, setSearchQuery] = useState('');
   const [isDecoMode, setIsDecoMode] = useState(false);
   
   // Profile settings state (persisted in localStorage)
-  const [profile, setProfile] = useState({
+  const [profile, setProfile] = useState<{
+    name: string;
+    role: string;
+    bio: string;
+    avatarColor: string;
+    avatar?: string;
+  }>({
     name: '小林 (Lin)',
     role: '全栈创意工程师 / UIUX 体验设计师',
     bio: '致力于在逻辑编码与感性美学之间寻找平衡。主攻现代前端、微交互动效与数字艺术探索。',
     avatarColor: 'rose',
+    avatar: '',
   });
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
 
@@ -47,8 +58,28 @@ export default function App() {
 
     const startApp = async () => {
       try {
+        setLoadingProgress(15);
+        setLoadingStep('连接至 IndexedDB 本地沙箱数据库...');
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        
+        setLoadingProgress(35);
+        setLoadingStep('校验数据库结构与索引安全...');
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        
+        setLoadingProgress(55);
+        setLoadingStep('注入及核验作品集内置示例数据...');
         await seedInitialData();
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        
+        setLoadingProgress(80);
+        setLoadingStep('同步文件日志与空间装扮缓存...');
         await refreshAllData();
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        
+        setLoadingProgress(100);
+        setLoadingStep('就绪！正在渲染 Aura 艺术界面...');
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        
         setDbReady(true);
       } catch (error) {
         console.error('Database startup failed:', error);
@@ -186,21 +217,6 @@ export default function App() {
     await refreshAllData();
   };
 
-  if (!dbReady) {
-    return (
-      <div className="min-h-screen bg-pink-50 bg-polka-dots flex flex-col items-center justify-center text-charcoal">
-        <div className="text-center bg-white p-8 rounded-2xl border border-gray-200 shadow-xl max-w-sm relative">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-20 h-5 washi-tape-pink rotate-1" />
-          <Loader2 className="w-8 h-8 text-pink-300 animate-spin mx-auto mb-4" />
-          <h3 className="text-xl font-display font-medium tracking-tight text-charcoal">
-            Aura Portfolio & File Cabinet
-          </h3>
-          <p className="text-[10px] font-mono text-gray-400 uppercase tracking-widest mt-1">正在检索 IndexedDB 数据存储...</p>
-        </div>
-      </div>
-    );
-  }
-
   // Calculate statistics
   const stats = {
     projectsCount: projects.length,
@@ -212,83 +228,153 @@ export default function App() {
   const activeFolderId = currentFolderId || (folders.length > 0 ? folders[0].id : '');
 
   return (
-    <div className="relative min-h-screen w-full bg-pink-50 bg-polka-dots text-charcoal flex flex-col font-sans select-none overflow-x-hidden pb-12">
-      
-      {/* Upper Navigation Header */}
-      <Header
-        currentTab={currentTab}
-        onTabChange={setCurrentTab}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        profile={profile}
-        onEditProfile={() => setIsEditProfileOpen(true)}
-        stats={stats}
-      />
+    <AnimatePresence mode="wait">
+      {!dbReady ? (
+        <motion.div
+          key="loader"
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0, scale: 0.98, y: -10 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="min-h-screen bg-polka-dots flex flex-col items-center justify-center text-charcoal px-4"
+        >
+          <div className="text-center bg-white p-8 rounded-2xl border border-gray-200 shadow-xl max-w-sm w-full relative overflow-hidden">
+            {/* Elegant top decoration tape */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-28 h-5 washi-tape-pink rotate-1 z-10" />
+            
+            {/* Spinning/pulsating aura icon container */}
+            <div className="relative w-16 h-16 mx-auto mb-6 flex items-center justify-center">
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 6, ease: "linear" }}
+                className="absolute inset-0 rounded-full border-2 border-dashed border-pink-200"
+              />
+              <motion.div
+                animate={{ scale: [1, 1.15, 1] }}
+                transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
+                className="w-10 h-10 rounded-full bg-pink-50 flex items-center justify-center border border-pink-100"
+              >
+                <Sparkles className="w-5 h-5 text-pink-300" />
+              </motion.div>
+            </div>
 
-      {/* Main Action View Area */}
-      <main className="flex-1 w-full">
-        {currentTab === 'projects' ? (
-          <ProjectShowcase
-            projects={projects}
-            files={files}
+            <h3 className="text-lg font-display font-medium tracking-tight text-charcoal">
+              Aura Portfolio & File Cabinet
+            </h3>
+            
+            <p className="text-[10px] font-mono text-gray-400 uppercase tracking-widest mt-1">
+              Creative Dashboard Workspace
+            </p>
+
+            {/* Custom Progress Indication */}
+            <div className="mt-6 space-y-3">
+              <div className="flex items-center justify-between text-[11px] text-gray-500 font-sans px-1">
+                <span className="truncate max-w-[240px] text-left text-gray-400 font-mono text-[9px] uppercase tracking-wider">
+                  {loadingStep}
+                </span>
+                <span className="font-mono text-pink-400 font-bold ml-2">
+                  {loadingProgress}%
+                </span>
+              </div>
+
+              {/* Progress bar tracks */}
+              <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden p-[1px] border border-gray-200/50">
+                <motion.div
+                  initial={{ width: "0%" }}
+                  animate={{ width: `${loadingProgress}%` }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="h-full bg-gradient-to-r from-pink-300 to-pink-400 rounded-full"
+                />
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      ) : (
+        <motion.div
+          key="app-content"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="relative min-h-screen w-full bg-polka-dots text-charcoal flex flex-col font-sans select-none overflow-x-hidden pb-12"
+        >
+          {/* Upper Navigation Header */}
+          <Header
+            currentTab={currentTab}
+            onTabChange={setCurrentTab}
             searchQuery={searchQuery}
-            onAddProject={handleAddProject}
-            onEditProject={handleEditProject}
-            onDeleteProject={handleDeleteProject}
+            onSearchChange={setSearchQuery}
+            profile={profile}
+            onEditProfile={() => setIsEditProfileOpen(true)}
+            stats={stats}
           />
-        ) : currentTab === 'cabinet' ? (
-          <FileCabinet
-            folders={folders}
-            files={files}
-            selectedFolderId={activeFolderId}
-            onSelectFolder={(id) => setCurrentFolderId(id)}
-            onAddFolder={handleAddFolder}
-            onDeleteFolder={handleDeleteFolder}
-            onAddFile={(file) => handleUploadFile(file, activeFolderId)}
-            onDeleteFile={handleDeleteFile}
-            onPreviewFile={(file) => setSelectedPreviewFile(file)}
-            searchQuery={searchQuery}
+
+          {/* Main Action View Area */}
+          <main className="flex-1 w-full">
+            {currentTab === 'projects' ? (
+              <ProjectShowcase
+                projects={projects}
+                files={files}
+                searchQuery={searchQuery}
+                onAddProject={handleAddProject}
+                onEditProject={handleEditProject}
+                onDeleteProject={handleDeleteProject}
+              />
+            ) : currentTab === 'cabinet' ? (
+              <FileCabinet
+                folders={folders}
+                files={files}
+                selectedFolderId={activeFolderId}
+                onSelectFolder={(id) => setCurrentFolderId(id)}
+                onAddFolder={handleAddFolder}
+                onDeleteFolder={handleDeleteFolder}
+                onAddFile={(file) => handleUploadFile(file, activeFolderId)}
+                onDeleteFile={handleDeleteFile}
+                onPreviewFile={(file) => setSelectedPreviewFile(file)}
+                searchQuery={searchQuery}
+              />
+            ) : (
+              <CollageCanvas
+                files={files}
+                projects={projects}
+              />
+            )}
+          </main>
+
+          {/* Profile Modification Overlay Modal */}
+          <ProfileEdit
+            isOpen={isEditProfileOpen}
+            onClose={() => setIsEditProfileOpen(false)}
+            profile={profile}
+            onSave={handleSaveProfile}
           />
-        ) : (
-          <CollageCanvas
-            files={files}
-            projects={projects}
+
+          {/* Global File Previewer Lightbox */}
+          <FilePreviewer
+            file={selectedPreviewFile}
+            onClose={() => setSelectedPreviewFile(null)}
+            onDelete={handleDeleteFile}
           />
-        )}
-      </main>
 
-      {/* Profile Modification Overlay Modal */}
-      <ProfileEdit
-        isOpen={isEditProfileOpen}
-        onClose={() => setIsEditProfileOpen(false)}
-        profile={profile}
-        onSave={handleSaveProfile}
-      />
+          {/* QQ Space Page-Level Stickers Decorator */}
+          <QQDecoManager
+            isDecoMode={isDecoMode}
+            setIsDecoMode={setIsDecoMode}
+          />
 
-      {/* Global File Previewer Lightbox */}
-      <FilePreviewer
-        file={selectedPreviewFile}
-        onClose={() => setSelectedPreviewFile(null)}
-        onDelete={handleDeleteFile}
-      />
+          {/* Floating Retro Background Music Player */}
+          <MusicPlayer />
 
-      {/* QQ Space Page-Level Stickers Decorator */}
-      <QQDecoManager
-        isDecoMode={isDecoMode}
-        setIsDecoMode={setIsDecoMode}
-      />
-
-      {/* Creative copyright watermark */}
-      <footer className="w-full max-w-7xl mx-auto py-8 px-4 border-t border-gray-200/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-gray-400 mt-12">
-        <div className="flex items-center gap-2">
-          <Heart className="w-4 h-4 text-pink-300 fill-pink-100" />
-          <span>Aura Portfolio & File Cabinet · 2026</span>
-        </div>
-        <div>
-          <span>由 <b>IndexedDB</b> 与 <b>React 18+</b> 强力驱动 · 本地安全沙盒存储</span>
-        </div>
-      </footer>
-
-    </div>
+          {/* Creative copyright watermark */}
+          <footer className="w-full max-w-7xl mx-auto py-8 px-4 border-t border-gray-200/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-gray-400 mt-12">
+            <div className="flex items-center gap-2">
+              <Heart className="w-4 h-4 text-pink-300 fill-pink-100" />
+              <span>Aura Portfolio & File Cabinet · 2026</span>
+            </div>
+            <div>
+              <span>由 <b>IndexedDB</b> 与 <b>React 18+</b> 强力驱动 · 本地安全沙盒存储</span>
+            </div>
+          </footer>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

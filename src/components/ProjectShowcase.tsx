@@ -260,7 +260,7 @@ export default function ProjectShowcase({
       
       {/* Category selector & addition button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
-        <div className="flex flex-wrap items-center gap-2 bg-white/80 backdrop-blur-xs p-1.5 rounded-xl border border-gray-200">
+        <div className="flex flex-wrap items-center gap-2 glass-3d p-1.5 rounded-xl">
           {categories.map((cat) => {
             const isActive = activeCategory === cat;
             return (
@@ -290,7 +290,7 @@ export default function ProjectShowcase({
       </div>
 
       {/* High-Fashion Editorial Intro Banner */}
-      <div className="mb-14 text-center lg:text-left relative py-10 px-6 bg-white/40 border-b border-dashed border-gray-200/80 rounded-2xl">
+      <div className="mb-14 text-center lg:text-left relative py-10 px-6 glass-3d rounded-2xl">
         <div className="absolute top-0 right-0 w-44 h-44 bg-pink-100/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -top-3 left-10 w-24 h-5 washi-tape-pink -rotate-2 z-10 flex items-center justify-center">
           <span className="text-[8px] font-mono tracking-widest text-charcoal/40 font-semibold">CRAFT & LOGIC</span>
@@ -352,7 +352,7 @@ export default function ProjectShowcase({
                   exit={{ opacity: 0, scale: 0.97 }}
                   transition={{ duration: 0.35 }}
                   onClick={() => setSelectedProject(proj)}
-                  className={`group relative flex flex-col justify-between rounded-xl bg-white border p-5 overflow-hidden premium-hover cursor-pointer ${colSpanClass} ${rotationClass} ${getCardBorderColor(proj.image)} ${isAwarded ? 'border-amber-300/80 bg-amber-50/5/30 shadow-md' : 'border-gray-200'}`}
+                  className={`group relative flex flex-col justify-between rounded-xl p-5 overflow-hidden glass-3d glass-3d-interactive cursor-pointer ${colSpanClass} ${rotationClass} ${getCardBorderColor(proj.image)} ${isAwarded ? 'border-amber-300/80' : ''}`}
                 >
                   {/* Adhesive Tape overlay at the top */}
                   <div className={`absolute -top-2.5 left-1/2 -translate-x-1/2 w-20 h-5 ${tapeColorClass} ${tapeAngle} z-20`} />
@@ -544,7 +544,7 @@ export default function ProjectShowcase({
               initial={{ scale: 0.96, opacity: 0, y: 15 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.96, opacity: 0, y: 15 }}
-              className="w-full max-w-3xl max-h-[85vh] rounded-2xl bg-white border border-gray-200 overflow-hidden shadow-2xl relative z-10 flex flex-col"
+              className="w-full max-w-3xl max-h-[85vh] rounded-2xl glass-3d overflow-hidden shadow-2xl relative z-10 flex flex-col"
             >
               {/* Aesthetic Tape on top center */}
               <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-5 washi-tape-pink rotate-1 z-30" />
@@ -925,7 +925,7 @@ export default function ProjectShowcase({
               initial={{ scale: 0.96, opacity: 0, y: 15 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.96, opacity: 0, y: 15 }}
-              className="w-full max-w-2xl max-h-[85vh] rounded-2xl bg-white border border-gray-200 overflow-hidden shadow-2xl relative z-10 flex flex-col"
+              className="w-full max-w-2xl max-h-[85vh] rounded-2xl glass-3d overflow-hidden shadow-2xl relative z-10 flex flex-col"
             >
               {/* Adhesive tape for visual consistency */}
               <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-5 washi-tape-pink rotate-1 z-30" />

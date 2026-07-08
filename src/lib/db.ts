@@ -114,6 +114,39 @@ export async function seedInitialData() {
   const folders = await dbService.getFolders();
   const files = await dbService.getFiles();
 
+  // Always seed the requested Flower project if it doesn't exist
+  const hasFlower = projects.some(p => p.id === 'proj-flower' || p.demoUrl === 'https://flower.dxcat.cn/');
+  if (!hasFlower) {
+    const flowerProj: Project = {
+      id: 'proj-flower',
+      title: '花影 (Hanami) - 互动数字花园与花卉美学系统',
+      description: '一个探讨植物花卉美学、生命周期与自然哲学的交互式数字花园。将生动的花瓣散落特效、细腻的微交互动效与诗意的手账拼贴排版融为一体。',
+      longDescription: `### 花语意境 (Hanami) // Interactive Digital Garden
+
+该项目是一个沉浸式互动数字花园平台，融合了东方插花艺术 (Ikebana) 的留白美学与现代数字交互技术。
+
+#### 🌸 核心美学设计 (Floral Aesthetics)
+*   **数字生机 (Generative Flora)**：利用矢量曲线与轻量级算法模拟花朵生长的自然律动。花瓣、枝叶与线条皆能随着微风传感器或触控进行自然摆动，重塑数字媒介的生命张力。
+*   **东方留白与意境 (Zen & Hanami Space)**：排版布局追求日式与韩式现代极简，配以柔和、清透的浅灰粉及自然大地色，让每一次视线停留都如同踏入一座晨雾中的温室花房。
+*   **花语手账与拼贴 (Botanical Collage)**：在细节处辅以手工撕纸质感的 Washi 胶带、精致的蕾丝饰边，以及微观草本植物的复古印章。
+
+#### 🛠️ 技术实现 (Implementation Stack)
+*   React 18 / 响应式 Tailwind 容器布局
+*   Framer Motion 精细物理阻尼弹簧动画
+*   Canvas 互动式花瓣飘落与微风模拟算法
+*   演示链接：[https://flower.dxcat.cn/](https://flower.dxcat.cn/)`,
+      category: 'Creative',
+      tags: ['Interactive Art', 'Botanical Design', 'Digital Garden', 'Collage Aesthetic'],
+      image: 'rose',
+      demoUrl: 'https://flower.dxcat.cn/',
+      createdAt: Date.now(),
+      awardName: 'Awwwards 最佳数字艺术设计提名',
+      awardLevel: 'Honorable Mention',
+      awardYear: '2026',
+    };
+    await dbService.saveProject(flowerProj);
+  }
+
   if (projects.length === 0) {
     const defaultProjects: Project[] = [
       {

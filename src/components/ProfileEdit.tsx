@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, Save, Sparkles, Heart } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { X, Save, Sparkles, Heart, Camera, Trash2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface ProfileEditProps {
@@ -10,8 +10,9 @@ interface ProfileEditProps {
     role: string;
     bio: string;
     avatarColor: string;
+    avatar?: string;
   };
-  onSave: (newProfile: { name: string; role: string; bio: string; avatarColor: string }) => void;
+  onSave: (newProfile: { name: string; role: string; bio: string; avatarColor: string; avatar?: string }) => void;
 }
 
 export default function ProfileEdit({ isOpen, onClose, profile, onSave }: ProfileEditProps) {
@@ -19,11 +20,30 @@ export default function ProfileEdit({ isOpen, onClose, profile, onSave }: Profil
   const [role, setRole] = useState(profile.role);
   const [bio, setBio] = useState(profile.bio);
   const [avatarColor, setAvatarColor] = useState(profile.avatarColor);
+  const [avatar, setAvatar] = useState(profile.avatar || '');
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      const file = e.target.files[0];
+      if (file.size > 2 * 1024 * 1024) {
+        alert('头像图片大小不能超过 2MB，请重新选择。');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        if (event.target?.result) {
+          setAvatar(event.target.result as string);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    onSave({ name, role, bio, avatarColor });
+    onSave({ name, role, bio, avatarColor, avatar });
     onClose();
   };
 
@@ -46,7 +66,7 @@ export default function ProfileEdit({ isOpen, onClose, profile, onSave }: Profil
           initial={{ scale: 0.96, opacity: 0, y: 15 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.96, opacity: 0, y: 15 }}
-          className="w-full max-w-lg rounded-2xl bg-white border border-gray-200 p-8 shadow-2xl relative z-10 overflow-hidden"
+          className="w-full max-w-lg rounded-2xl glass-3d p-8 shadow-2xl relative z-10 overflow-hidden"
         >
           {/* Aesthetic Tape on Top of Dialog */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-5 washi-tape-pink rotate-1 z-20" />
@@ -65,6 +85,68 @@ export default function ProfileEdit({ isOpen, onClose, profile, onSave }: Profil
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Avatar Upload */}
+            <div>
+              <label className="block text-[10px] font-mono text-gray-400 uppercase tracking-widest mb-2">
+                个性头像 / 归档照片
+              </label>
+              <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl border border-gray-200 bg-gray-50/50 relative overflow-hidden">
+                <div className="absolute inset-0 bg-polka-dots opacity-5 pointer-events-none" />
+                
+                {/* Avatar Preview */}
+                <div className="relative shrink-0">
+                  <div className="w-16 h-16 rounded-lg border border-gray-200 overflow-hidden bg-white flex items-center justify-center relative shadow-xs">
+                    {avatar ? (
+                      <img
+                        src={avatar}
+                        alt="Avatar Preview"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-gray-100 to-gray-200 text-charcoal font-serif italic text-2xl font-bold">
+                        {name ? name.slice(0, 1).toUpperCase() : 'L'}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Upload controls */}
+                <div className="flex-1 text-center sm:text-left">
+                  <p className="text-[10px] font-mono text-gray-400 uppercase tracking-wider mb-2">
+                    支持 JPG, PNG 格式 (建议小于 2MB)
+                  </p>
+                  <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
+                    <button
+                      type="button"
+                      onClick={() => avatarInputRef.current?.click()}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-gray-300 text-[10px] font-mono bg-white text-charcoal hover:bg-gray-50 transition-all cursor-pointer shadow-xs"
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      选择图片
+                    </button>
+                    {avatar && (
+                      <button
+                        type="button"
+                        onClick={() => setAvatar('')}
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-transparent text-[10px] font-mono bg-rose-50 text-rose-500 hover:bg-rose-100 transition-all cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        清除头像
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="file"
+                    ref={avatarInputRef}
+                    accept="image/*"
+                    onChange={handleAvatarChange}
+                    className="hidden"
+                  />
+                </div>
+              </div>
+            </div>
+
             {/* Name */}
             <div>
               <label className="block text-[10px] font-mono text-gray-400 uppercase tracking-widest mb-2">

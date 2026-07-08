@@ -11,6 +11,7 @@ interface HeaderProps {
     role: string;
     bio: string;
     avatarColor: string;
+    avatar?: string;
   };
   onEditProfile: () => void;
   stats: {
@@ -59,11 +60,11 @@ export default function Header({
   return (
     <header className="relative w-full max-w-7xl mx-auto mb-10 px-4 pt-10">
       {/* Decorative Scrapbook Background Grid & Lace Highlight */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-11/12 h-44 bg-gradient-to-br from-pink-50 to-gray-50/50 border border-dashed border-pink-200/60 rounded-3xl pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-11/12 h-44 bg-gradient-to-br from-gray-100 to-gray-50/50 border border-dashed border-gray-200/60 rounded-3xl pointer-events-none" />
       <div className="absolute top-0 left-4 right-4 h-2 bg-polka-dots opacity-20 pointer-events-none" />
 
       {/* Main Collage Header Board */}
-      <div className="relative z-10 flex flex-col lg:flex-row items-center lg:items-stretch justify-between gap-8 p-10 rounded-2xl bg-white border border-gray-150 shadow-xl overflow-hidden scallop-lace-bottom">
+      <div className="relative z-10 flex flex-col lg:flex-row items-center lg:items-stretch justify-between gap-8 p-10 rounded-2xl glass-3d shadow-xl overflow-hidden scallop-lace-bottom">
         
         {/* Delicate Lace ribbon trim at the very top of header card */}
         <div className="absolute top-0 left-0 right-0 h-2 bg-radial-gradient lace-border-top opacity-30" />
@@ -86,10 +87,21 @@ export default function Header({
             {/* Polaroid Container */}
             <div className="p-3 pb-6 rounded-lg polaroid-frame tilt-left-deep group-hover:rotate-0 group-hover:scale-105 transition-all duration-300 shadow-xl border border-gray-200 w-32 sm:w-36 bg-white collage-shadow-pink">
               <div className="aspect-square bg-gradient-to-tr from-pink-100/65 to-gray-100 rounded-sm border border-gray-150 flex items-center justify-center overflow-hidden relative">
-                <div className="absolute inset-0 bg-polka-dots opacity-30 mix-blend-multiply" />
-                <span className="text-5xl font-serif italic text-pink-400 font-bold relative z-10">
-                  {profile.name ? profile.name.slice(0, 1).toUpperCase() : 'L'}
-                </span>
+                {profile.avatar ? (
+                  <img
+                    src={profile.avatar}
+                    alt={profile.name}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover relative z-10"
+                  />
+                ) : (
+                  <>
+                    <div className="absolute inset-0 bg-polka-dots opacity-30 mix-blend-multiply" />
+                    <span className="text-5xl font-serif italic text-pink-400 font-bold relative z-10">
+                      {profile.name ? profile.name.slice(0, 1).toUpperCase() : 'L'}
+                    </span>
+                  </>
+                )}
               </div>
               <div className="mt-3 text-center">
                 <span className="text-[9px] font-mono text-gray-400 tracking-widest font-semibold uppercase">AURA.2026 // KR</span>
@@ -149,7 +161,7 @@ export default function Header({
           </div>
 
           {/* Mode Switch Tabs - styled with elegant desaturated button design */}
-          <div className="flex bg-gray-100 p-1.5 rounded-xl border border-gray-200 gap-1.5 shrink-0 w-full sm:w-auto justify-center flex-wrap">
+          <div className="flex glass-3d-dark p-1.5 rounded-xl gap-1.5 shrink-0 w-full sm:w-auto justify-center flex-wrap">
             <button
               onClick={() => onTabChange('projects')}
               id="tab-projects"
@@ -204,7 +216,7 @@ export default function Header({
                   ? '◇ 搜寻项目作品（名称、核心技术、设计关键词...）'
                   : '◇ 检索存储档案（文件夹名称、纯文本文档、核心分类...）'
               }
-              className="w-full py-3.5 pl-12 pr-4 rounded-xl bg-white border border-gray-200 text-charcoal placeholder-gray-400 text-xs font-mono tracking-wide focus:outline-hidden focus:border-pink-300 focus:ring-1 focus:ring-pink-200 transition-all shadow-xs"
+              className="w-full py-3.5 pl-12 pr-4 rounded-xl glass-3d text-charcoal placeholder-gray-400 text-xs font-mono tracking-wide focus:outline-hidden focus:bg-white/40 focus:border-pink-300 focus:ring-1 focus:ring-pink-200 transition-all shadow-xs"
             />
             <div className="absolute left-4 top-1/2 -translate-y-1/2 text-pink-300 pointer-events-none">
               <svg

@@ -610,6 +610,8 @@ export default function QQDecoManager({ isDecoMode, setIsDecoMode }: QQDecoManag
                 position: st.positionType,
                 left: `${st.x}%`,
                 top: st.positionType === 'fixed' ? `${st.y}px` : st.y,
+                x: 0,
+                y: 0,
                 rotate: st.rotation,
                 scale: st.scale,
                 zIndex: st.zIndex,

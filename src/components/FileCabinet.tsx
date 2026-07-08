@@ -128,7 +128,7 @@ export default function FileCabinet({
       <div className="w-full lg:w-72 shrink-0 flex flex-col gap-5">
         
         {/* Kraft Box Wrapper */}
-        <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm relative overflow-hidden">
+        <div className="glass-3d rounded-2xl p-6 shadow-sm relative overflow-hidden">
           {/* Aesthetic pink washi tape sticker */}
           <div className="absolute top-0 right-6 w-14 h-4 washi-tape-pink rotate-3 z-10" />
 
@@ -238,7 +238,7 @@ export default function FileCabinet({
         </div>
 
         {/* Info card designed as visual polaroid sticker */}
-        <div className="polaroid-frame p-4 pb-6 rounded-2xl bg-white border border-gray-200 tilt-left">
+        <div className="p-4 pb-6 rounded-2xl glass-3d tilt-left">
           <h5 className="text-[10px] font-mono text-gray-400 uppercase tracking-widest mb-2">手账说明书</h5>
           <p className="text-[11px] text-charcoal-light leading-relaxed">
             极简主义美学文件柜基于 <strong className="text-pink-400 font-medium">IndexedDB</strong> 完美离线运行，您可以存放高达 <strong className="text-pink-400 font-medium">10MB</strong> 的设计图、日志或是文献。文件在此只留存在您的浏览器缓存中，安全私密，不经任何云服务器。
@@ -251,7 +251,7 @@ export default function FileCabinet({
       <div className="flex-1 flex flex-col gap-6">
         
         {/* Active Folder Title Ribbon */}
-        <div className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl relative overflow-hidden">
+        <div className="flex items-center justify-between p-4 glass-3d rounded-xl relative overflow-hidden">
           {/* Edge Scalloped Lace */}
           <div className="absolute bottom-0 left-0 w-full h-1.5 bg-pink-100/50 border-b border-dashed border-pink-200" />
           
@@ -276,8 +276,8 @@ export default function FileCabinet({
           onClick={() => fileInputRef.current?.click()}
           className={`relative border-2 border-dashed rounded-2xl p-10 flex flex-col items-center justify-center text-center transition-all duration-300 cursor-pointer overflow-hidden ${
             isDragging
-              ? 'border-pink-400 bg-pink-50/50'
-              : 'border-pink-200 bg-white hover:border-pink-300'
+              ? 'border-pink-400 bg-pink-50/40 backdrop-blur-md'
+              : 'border-pink-200/50 glass-3d glass-3d-interactive hover:border-pink-300/80'
           }`}
         >
           {/* Grid Background */}
@@ -313,7 +313,7 @@ export default function FileCabinet({
               return (
                 <div
                   key={file.id}
-                  className="group relative bg-white border border-gray-200 rounded-xl p-4 hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
+                  className="group relative glass-3d glass-3d-interactive rounded-xl p-4 hover:shadow-lg flex flex-col justify-between"
                 >
                   {/* Small decorative paperclip label */}
                   <div className="absolute -top-1.5 left-4 w-6 h-4 washi-tape-pink rotate-6 z-10 rounded-sm" />
